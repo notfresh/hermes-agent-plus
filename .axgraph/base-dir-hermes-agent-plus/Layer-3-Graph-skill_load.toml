@@ -4,7 +4,7 @@
 # 粒度：功能级（feature + function）
 # 说明：功能是横切多个模块的（tools/ + agent/），第二层的 cluster 表达不了，
 #       必须靠第三层：feature → REALIZED_BY → 文件::函数:行号
-# 更新：2026-08-28
+# 更新：2026-09-17
 # ============================================================
 
 [graph]
@@ -12,7 +12,8 @@ name = "Layer 3 Graph - skill-load 功能链"
 layer = 3
 granularity = "功能级（feature + function）"
 created = "2026-08-28"
-note = "REALIZED_BY 边均为扫描+确认的事实；函数级 CALLS 调用关系未实测，待补"
+updated = "2026-09-17"
+note = "REALIZED_BY 边均为扫描+确认的事实；函数级 CALLS 调用关系已实测"
 
 # ------------------------------------------------------------
 # 功能节点
@@ -43,6 +44,13 @@ path = "tools/skills_hub.py"
 layer = "core"
 desc = "技能市场：SkillMeta/SkillBundle 数据结构，hub 安装管理"
 
+[[nodes]]  # 节点 file.tools.skills_hub_models: 技能数据结构（Leaf 模块）
+id = "file.tools.skills_hub_models"
+kind = "file"
+path = "tools/skills_hub_models.py"
+layer = "core"
+desc = "技能数据结构：Leaf 模块，工具侧可安全 import 无循环依赖风险"
+
 [[nodes]]  # 节点 file.tools.skills_guard: 技能安全检查
 id = "file.tools.skills_guard"
 kind = "file"
@@ -71,6 +79,13 @@ path = "agent/skill_preprocessing.py"
 layer = "core"
 desc = "技能预处理：配置加载、模板变量替换、内联 shell 展开"
 
+[[nodes]]  # 节点 file.agent.skill_utils: 技能工具函数库
+id = "file.agent.skill_utils"
+kind = "file"
+path = "agent/skill_utils.py"
+layer = "core"
+desc = "技能工具函数库：发现/过滤/配置解析等通用逻辑"
+
 # ------------------------------------------------------------
 # 函数节点（16 个，文件::函数:行号）
 # ------------------------------------------------------------
@@ -80,25 +95,25 @@ desc = "技能预处理：配置加载、模板变量替换、内联 shell 展�
 [[nodes]]  # 节点 func.agent.skill_commands._load_skill_payload: 核心！加载技能载荷
 id = "func.agent.skill_commands._load_skill_payload"
 kind = "function"
-path = "agent/skill_commands.py:138"
+path = "agent/skill_commands.py:152"
 desc = "加载技能载荷（skill 内容+元数据），skill-load 链路核心"
 
 [[nodes]]  # 节点 func.agent.skill_commands.scan_skill_commands: 扫描可用技能命令
 id = "func.agent.skill_commands.scan_skill_commands"
 kind = "function"
-path = "agent/skill_commands.py:320"
+path = "agent/skill_commands.py:363"
 desc = "扫描全部技能命令（发现阶段入口）"
 
 [[nodes]]  # 节点 func.agent.skill_commands.reload_skills: 热重载技能
 id = "func.agent.skill_commands.reload_skills"
 kind = "function"
-path = "agent/skill_commands.py:431"
+path = "agent/skill_commands.py:450"
 desc = "重载技能命令（改技能后热更新）"
 
 [[nodes]]  # 节点 func.agent.skill_commands.resolve_skill_command_key: 命令键解析
 id = "func.agent.skill_commands.resolve_skill_command_key"
 kind = "function"
-path = "agent/skill_commands.py:496"
+path = "agent/skill_commands.py:462"
 desc = "把消息里的命令键解析为技能标识"
 
 # --- agent/skill_bundles.py ---
@@ -106,13 +121,13 @@ desc = "把消息里的命令键解析为技能标识"
 [[nodes]]  # 节点 func.agent.skill_bundles.scan_bundles: 扫描技能包
 id = "func.agent.skill_bundles.scan_bundles"
 kind = "function"
-path = "agent/skill_bundles.py:168"
+path = "agent/skill_bundles.py:82"
 desc = "扫描全部技能包（bundle）"
 
 [[nodes]]  # 节点 func.agent.skill_bundles._load_bundle_file: 加载单个包文件
 id = "func.agent.skill_bundles._load_bundle_file"
 kind = "function"
-path = "agent/skill_bundles.py:116"
+path = "agent/skill_bundles.py:49"
 desc = "解析加载单个 bundle 文件"
 
 # --- agent/skill_preprocessing.py ---
@@ -120,13 +135,13 @@ desc = "解析加载单个 bundle 文件"
 [[nodes]]  # 节点 func.agent.skill_preprocessing.preprocess_skill_content: 预处理技能内容
 id = "func.agent.skill_preprocessing.preprocess_skill_content"
 kind = "function"
-path = "agent/skill_preprocessing.py:128"
+path = "agent/skill_preprocessing.py:87"
 desc = "预处理：模板变量替换 + 内联 shell 展开"
 
 [[nodes]]  # 节点 func.agent.skill_preprocessing.load_skills_config: 加载技能配置
 id = "func.agent.skill_preprocessing.load_skills_config"
 kind = "function"
-path = "agent/skill_preprocessing.py:25"
+path = "agent/skill_preprocessing.py:22"
 desc = "读取技能相关配置"
 
 # --- agent/skill_utils.py 常量 ---
@@ -134,14 +149,14 @@ desc = "读取技能相关配置"
 [[nodes]]  # 节点 const.agent.skill_utils.EXCLUDED_SKILL_DIRS: 排除目录常量
 id = "const.agent.skill_utils.EXCLUDED_SKILL_DIRS"
 kind = "constants"
-path = "agent/skill_utils.py:27"
+path = "agent/skill_utils.py:18"
 layer = "core"
 desc = "排除目录 frozenset：.git/.venv/node_modules 等 VCS/venv/cache 元目录；iter_skill_index_files 遍历时排除"
 
 [[nodes]]  # 节点 const.agent.skill_utils.SKILL_SUPPORT_DIRS: 技能支撑目录常量
 id = "const.agent.skill_utils.SKILL_SUPPORT_DIRS"
 kind = "constants"
-path = "agent/skill_utils.py:50"
+path = "agent/skill_utils.py:26"
 layer = "core"
 desc = "技能支撑目录 frozenset：references/templates/assets/scripts；遍历时保留但不作为独立技能根"
 
@@ -150,14 +165,14 @@ desc = "技能支撑目录 frozenset：references/templates/assets/scripts；遍
 [[nodes]]  # 节点 func.agent.skill_utils.get_external_skills_dirs: 读 external_dirs 配置
 id = "func.agent.skill_utils.get_external_skills_dirs"
 kind = "function"
-path = "agent/skill_utils.py:432"
+path = "agent/skill_utils.py:332"
 layer = "core"
 desc = "读 config.yaml skills.external_dirs，返回存在且非本地的目录列表（~和${VAR}展开，mtime 缓存）"
 
 [[nodes]]  # 节点 func.agent.skill_utils.iter_skill_index_files: 技能发现统一入口（os.walk 穿透 symlink）
 id = "func.agent.skill_utils.iter_skill_index_files"
 kind = "function"
-path = "agent/skill_utils.py:797"
+path = "agent/skill_utils.py:736"
 layer = "core"
 desc = "技能发现统一入口：os.walk(followlinks=True) 枚举 SKILL.md；全库技能发现的窄腰（#75130 修复点）"
 
@@ -166,7 +181,7 @@ desc = "技能发现统一入口：os.walk(followlinks=True) 枚举 SKILL.md；�
 [[nodes]]  # 节点 const.tools.skills_tool.SKILLS_DIR: 技能主目录常量
 id = "const.tools.skills_tool.SKILLS_DIR"
 kind = "constants"
-path = "tools/skills_tool.py:143"
+path = "tools/skills_tool.py:61"
 layer = "core"
 desc = "技能主目录常量：HERMES_HOME / 'skills'（profile-aware）；skill_view/scan 等所有路径基准"
 
@@ -175,54 +190,60 @@ desc = "技能主目录常量：HERMES_HOME / 'skills'（profile-aware）；skil
 [[nodes]]  # 节点 func.tools.skills_tool._skills_dir: 运行时 profile-aware 技能目录
 id = "func.tools.skills_tool._skills_dir"
 kind = "function"
-path = "tools/skills_tool.py:147"
+path = "tools/skills_tool.py:65"
 layer = "core"
 desc = "运行时返回当前 profile 的技能目录；处理模块早于 profile 导入的场景（live HERMES_HOME 而非导入时缓存值）"
 
 [[nodes]]  # 节点 func.tools.skills_tool._find_all_skills: 发现全部技能
 id = "func.tools.skills_tool._find_all_skills"
 kind = "function"
-path = "tools/skills_tool.py:669"
+path = "tools/skills_tool.py:187"
 desc = "发现全部技能（扫描目录+frontmatter 解析）"
 
-[[nodes]]  # 节点 func.tools.skills_tool._parse_frontmatter: 解析技能元数据
+[[nodes]]  # 节点 func.tools.skills_tool._parse_frontmatter: 解析技能元数据（委托自 skill_utils）
 id = "func.tools.skills_tool._parse_frontmatter"
 kind = "function"
-path = "tools/skills_tool.py:552"
-desc = "解析技能 frontmatter（名称/描述/平台/环境要求）"
+path = "tools/skills_tool.py:121"
+desc = "解析技能 frontmatter（名称/描述/平台/环境要求）；委托自 agent.skill_utils.parse_frontmatter"
 
 [[nodes]]  # 节点 func.tools.skills_tool.check_skills_requirements: 技能就绪检查
 id = "func.tools.skills_tool.check_skills_requirements"
 kind = "function"
-path = "tools/skills_tool.py:547"
+path = "tools/skills_tool.py:125"
 desc = "检查技能运行所需环境变量是否齐备"
 
-# --- tools/skills_hub.py ---
-
-[[nodes]]  # 节点 func.tools.skills_hub.SkillMeta: 技能元数据结构
-id = "func.tools.skills_hub.SkillMeta"
+[[nodes]]  # 节点 func.tools.skills_tool.skill_view: 技能视图（所有加载路径的汇聚点）
+id = "func.tools.skills_tool.skill_view"
 kind = "function"
-path = "tools/skills_hub.py:131"
-desc = "技能元数据类（hub 侧）"
+path = "tools/skills_tool.py:519"
+desc = "技能视图：查找+读取+预处理；CLI/cron 两路径汇聚点（#84667 现场），skill-load 链路心脏"
 
-[[nodes]]  # 节点 func.tools.skills_hub.SkillBundle: 技能包结构
-id = "func.tools.skills_hub.SkillBundle"
+# --- tools/skills_hub_models.py ---
+
+[[nodes]]  # 节点 func.tools.skills_hub_models.SkillMeta: 技能元数据结构
+id = "func.tools.skills_hub_models.SkillMeta"
 kind = "function"
-path = "tools/skills_hub.py:145"
-desc = "技能包类（hub 侧）"
+path = "tools/skills_hub_models.py:27"
+desc = "技能元数据类（hub 侧）：Leaf 模块，无循环依赖"
+
+[[nodes]]  # 节点 func.tools.skills_hub_models.SkillBundle: 技能包结构
+id = "func.tools.skills_hub_models.SkillBundle"
+kind = "function"
+path = "tools/skills_hub_models.py:41"
+desc = "技能包类（hub 侧）：Leaf 模块，无循环依赖"
 
 # --- tools/skills_guard.py ---
 
 [[nodes]]  # 节点 func.tools.skills_guard.scan_skill: 技能安全扫描
 id = "func.tools.skills_guard.scan_skill"
 kind = "function"
-path = "tools/skills_guard.py:632"
+path = "tools/skills_guard.py:421"
 desc = "扫描单个技能的安全风险"
 
 [[nodes]]  # 节点 func.tools.skills_guard.should_allow_install: 是否允许安装
 id = "func.tools.skills_guard.should_allow_install"
 kind = "function"
-path = "tools/skills_guard.py:766"
+path = "tools/skills_guard.py:495"
 desc = "根据扫描结果决定是否允许安装"
 
 # ============================================================
@@ -237,6 +258,11 @@ rel = "CONTAINS"
 [[edges]]
 from = "mod.tools"
 to = "file.tools.skills_hub"
+rel = "CONTAINS"
+
+[[edges]]
+from = "mod.tools"
+to = "file.tools.skills_hub_models"
 rel = "CONTAINS"
 
 [[edges]]
@@ -261,6 +287,11 @@ from = "mod.agent"
 to = "file.agent.skill_preprocessing"
 rel = "CONTAINS"
 note = "平铺文件未归簇"
+
+[[edges]]
+from = "mod.agent"
+to = "file.agent.skill_utils"
+rel = "CONTAINS"
 
 # ============================================================
 # 边：CONTAINS（函数归属文件）
@@ -352,13 +383,18 @@ to = "func.tools.skills_tool.check_skills_requirements"
 rel = "CONTAINS"
 
 [[edges]]
-from = "file.tools.skills_hub"
-to = "func.tools.skills_hub.SkillMeta"
+from = "file.tools.skills_tool"
+to = "func.tools.skills_tool.skill_view"
 rel = "CONTAINS"
 
 [[edges]]
-from = "file.tools.skills_hub"
-to = "func.tools.skills_hub.SkillBundle"
+from = "file.tools.skills_hub_models"
+to = "func.tools.skills_hub_models.SkillMeta"
+rel = "CONTAINS"
+
+[[edges]]
+from = "file.tools.skills_hub_models"
+to = "func.tools.skills_hub_models.SkillBundle"
 rel = "CONTAINS"
 
 [[edges]]
@@ -437,12 +473,17 @@ rel = "REALIZED_BY"
 
 [[edges]]
 from = "feature.skill-load"
-to = "func.tools.skills_hub.SkillMeta"
+to = "func.tools.skills_tool.skill_view"
 rel = "REALIZED_BY"
 
 [[edges]]
 from = "feature.skill-load"
-to = "func.tools.skills_hub.SkillBundle"
+to = "func.tools.skills_hub_models.SkillMeta"
+rel = "REALIZED_BY"
+
+[[edges]]
+from = "feature.skill-load"
+to = "func.tools.skills_hub_models.SkillBundle"
 rel = "REALIZED_BY"
 
 [[edges]]
@@ -455,83 +496,62 @@ from = "feature.skill-load"
 to = "func.tools.skills_guard.should_allow_install"
 rel = "REALIZED_BY"
 
-# ------------------------------------------------------------
-# 补充：skill_view 节点（2026-08-28 AST 扫描发现漏建）
-# ------------------------------------------------------------
-
-[[nodes]]  # 节点 func.tools.skills_tool.skill_view: 技能视图（所有加载路径的汇聚点）
-id = "func.tools.skills_tool.skill_view"
-kind = "function"
-path = "tools/skills_tool.py:961"
-desc = "技能视图：查找+读取+预处理；CLI/cron 两路径汇聚点（#84667 现场），skill-load 链路心脏"
-
 # ============================================================
-# 边：CALLS（函数级调用，AST 提取 + 人工确认，2026-08-28）
+# 边：CALLS（函数级调用，2026-09-17 实测）
 # ============================================================
 
-[[edges]]  # 命令扫描 → 技能发现
-at_line = 343  # 调用点行号
+[[edges]]  # 命令扫描 → 技能发现（iter_skill_index_files）
+at_line = 392  # [iter_skill_index_files(d, "SKILL.md") for d in local + get_external_skills_dirs()]
 from = "func.agent.skill_commands.scan_skill_commands"
 to = "func.agent.skill_utils.iter_skill_index_files"
 rel = "CALLS"
 
-[[edges]]  # 命令扫描 → 元数据解析
-at_line = 348  # 调用点行号
+[[edges]]  # 命令扫描 → 元数据解析（_scan_skill_md 中调用）
+at_line = 331  # frontmatter, body = _parse_frontmatter(skill_md.read_text(encoding='utf-8'))
 from = "func.agent.skill_commands.scan_skill_commands"
 to = "func.tools.skills_tool._parse_frontmatter"
 rel = "CALLS"
 
-[[edges]]  # 技能发现 → 运行时 profile-aware 目录
-at_line = 571
+[[edges]]  # 技能发现 → 运行时 profile-aware 目录（_skill_search_dirs 内部）
+at_line = 193  # project_dirs, dirs_to_scan, _ = _skill_search_dirs()
 from = "func.tools.skills_tool._find_all_skills"
 to = "func.tools.skills_tool._skills_dir"
 rel = "CALLS"
 
-[[edges]]  # 技能发现 → 遍历入口
-at_line = 721  # 调用点行号
+[[edges]]  # 技能发现 → 遍历入口（函数内部调用）
+at_line = 204  # _iter = iter_project_skill_files if scan_dir in project_dirs else lambda d: iter_skill_index_files(d, "SKILL.md")
 from = "func.tools.skills_tool._find_all_skills"
 to = "func.agent.skill_utils.iter_skill_index_files"
 rel = "CALLS"
 
-[[edges]]  # 技能发现 → 元数据解析
-at_line = 729  # 调用点行号
+[[edges]]  # 技能发现 → 元数据解析（函数内部调用）
+at_line = 209  # frontmatter, body = _parse_frontmatter(_read_skill_text(skill_md)[:4000])
 from = "func.tools.skills_tool._find_all_skills"
 to = "func.tools.skills_tool._parse_frontmatter"
 rel = "CALLS"
 
 [[edges]]  # 重载 → 重新扫描
-at_line = 474  # 调用点行号
+at_line = 456  # new_commands = scan_skill_commands()
 from = "func.agent.skill_commands.reload_skills"
 to = "func.agent.skill_commands.scan_skill_commands"
 rel = "CALLS"
 
 [[edges]]  # 包扫描 → 单包加载
-at_line = 179  # 调用点行号
+at_line = 88  # info = _load_bundle_file(f)
 from = "func.agent.skill_bundles.scan_bundles"
 to = "func.agent.skill_bundles._load_bundle_file"
 rel = "CALLS"
 
 [[edges]]  # 预处理 → 配置读取
-at_line = 138  # 调用点行号
+at_line = 96  # cfg = skills_cfg if isinstance(skills_cfg, dict) else load_skills_config()
 from = "func.agent.skill_preprocessing.preprocess_skill_content"
 to = "func.agent.skill_preprocessing.load_skills_config"
 rel = "CALLS"
 
-[[edges]]  # 核心：载荷加载 → 技能视图（两路径汇聚）
-at_line = 151  # 调用点行号
+[[edges]]  # 核心：载荷加载 → 技能视图
+at_line = 161  # loaded_skill = json.loads(skill_view(normalized, task_id=task_id, preprocess=False))
 from = "func.agent.skill_commands._load_skill_payload"
 to = "func.tools.skills_tool.skill_view"
-rel = "CALLS"
-
-[[edges]]  # skill_view 归属文件
-from = "file.tools.skills_tool"
-to = "func.tools.skills_tool.skill_view"
-rel = "CONTAINS"
-
-[[edges]]  # 技能视图 → 发现全部技能（兜底未找到时提供候选项）
-at_line = 1210
-from = "func.tools.skills_tool.skill_view"
-to = "func.tools.skills_tool._find_all_skills"
 rel = "CALLS"
 
 [[edges]]  # skill_view 实现 skill-load（汇聚点）
@@ -539,8 +559,14 @@ from = "feature.skill-load"
 to = "func.tools.skills_tool.skill_view"
 rel = "REALIZED_BY"
 
-[[edges]]  # 目录聚合 → 外部目录读取（跨图引用 get_all_skills_dirs 定义在 skill_startup）
-at_line = 522
-from = "func.agent.skill_utils.get_all_skills_dirs"
+[[edges]]  # 目录聚合 → 外部目录读取
+at_line = 392  # [iter_skill_index_files(d, "SKILL.md") for d in local + get_external_skills_dirs()]
+from = "func.agent.skill_utils.iter_skill_index_files"
 to = "func.agent.skill_utils.get_external_skills_dirs"
+rel = "CALLS"
+
+[[edges]]  # 技能视图内部调用 _find_all_skills（用于显示可用技能）
+at_line = 498  # available = [s["name"] for s in _sort_skills(_find_all_skills())[:20]]
+from = "func.tools.skills_tool.skill_view"
+to = "func.tools.skills_tool._find_all_skills"
 rel = "CALLS"
